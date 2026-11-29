@@ -1,12 +1,12 @@
 local map = vim.keymap.set
 local silent = { silent = true }
 
--- tmux popups
+-- rex popups
 map("n", "<leader>lg", "<cmd>silent !bash ~/.config/tmux-lazygit.sh<CR>")
 map("n", "<leader>ldc", "<cmd>silent !bash ~/.config/tmux-lazydocker.sh<CR>")
 map("n", "<leader>cl", "<cmd>silent !bash ~/.config/tmux-claude-code.sh<CR>")
 map("n", "<leader>op", "<cmd>silent !bash ~/.config/tmux-opencode-agent.sh<CR>")
-map("n", "<C-b>", "<cmd>silent !tmux neww ~/.config/tmux-finder.sh<CR>")
+map("n", "<C-b>", "<cmd>silent !rex window new finder -- ~/.config/tmux-finder.sh<CR>")
 
 -- Editing
 map("n", "J", "mzJ`z")

@@ -11,15 +11,18 @@ if [[ -z $selected ]]; then
 fi
 
 selected_name=$(basename "$selected" | tr . _)
-tmux_running=$(pgrep tmux)
 
-if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-    tmux new-session -s $selected_name -c $selected
+session_id=$(rex ls --json | jq -r --arg name "$selected_name" 'first(.sessions[] | select(.label == $name) | .session_id) // empty')
+
+if [[ -z $session_id ]]; then
+    session_id=$(rex new "$selected_name" -c "$selected" --json | jq -r '.session_id')
+fi
+
+app=$(rex client ls --json | jq -r 'first(.clients[] | select(.info.kind == "app") | .client_id) // empty')
+
+if [[ -z $app ]]; then
+    echo "Session $selected_name is ready; open the Rex app to see it."
     exit 0
 fi
 
-if ! tmux has-session -t=$selected_name 2> /dev/null; then
-    tmux new-session -ds $selected_name -c $selected
-fi
-
-tmux switch-client -t $selected_name
+rex -C "$app" do session.select session_id="$session_id"
