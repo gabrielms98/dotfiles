@@ -72,11 +72,6 @@ end
 -- they still answer on their own trigger characters.
 local passive_completion = { emmet_ls = true, tailwindcss = true, css_variables = true }
 
-local word_chars = {}
-for c in ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"):gmatch(".") do
-  word_chars[#word_chars + 1] = c
-end
-
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("user-lsp", { clear = true }),
   callback = function(ev)
@@ -112,13 +107,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- Completion: native popup, auto-triggered on every word char. <C-y> accepts
     -- (and applies auto-imports), <C-space> forces it, <C-e> closes.
     if client:supports_method(M.textDocument_completion, buf) and client.name ~= "copilot" then
-      if not passive_completion[client.name] then
-        local provider = client.server_capabilities.completionProvider
-        provider.triggerCharacters = vim.list_extend(vim.deepcopy(word_chars), provider.triggerCharacters or {})
-      end
       vim.lsp.completion.enable(true, client.id, buf, { autotrigger = true })
       vim.bo[buf].autocomplete = false -- LSP takes over from keyword autocomplete
       map("i", "<C-Space>", vim.lsp.completion.get, "Trigger Completion")
+      -- autotrigger only fires on the server's trigger chars; ask on word chars too
+      -- (:h lsp-autocompletion)
+      vim.api.nvim_create_autocmd("InsertCharPre", {
+        group = vim.api.nvim_create_augroup("user-lsp-autocomplete-" .. buf, { clear = true }),
+        buffer = buf,
+        callback = function()
+          if not vim.v.char:match("[%w_]") or vim.fn.pumvisible() == 1 then return end
+          local ids = vim.iter(vim.lsp.get_clients({ bufnr = buf, method = M.textDocument_completion }))
+            :filter(function(c) return not passive_completion[c.name] and c.name ~= "copilot" end)
+            :map(function(c) return c.id end)
+            :totable()
+          if #ids > 0 then vim.schedule(function() vim.lsp.completion.get({ client_id = ids }) end) end
+        end,
+      })
     end
 
     -- Copilot ghost text: <C-l> accept, <C-j>/<C-k> cycle
