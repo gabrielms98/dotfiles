@@ -7,6 +7,14 @@ end
 -- Don't continue comments on new lines (ftplugins set formatoptions, hence FileType)
 au("FileType", { command = "setlocal formatoptions-=cro" })
 
+-- Keyword autocomplete only in real file buffers: picker prompts (fff,
+-- snacks) and other special buffers would pop the menu over the results.
+au("InsertEnter", {
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= "" then vim.bo[ev.buf].autocomplete = false end
+  end,
+})
+
 -- Treesitter highlighting for every filetype that has a parser
 au("FileType", { callback = function(ev) pcall(vim.treesitter.start, ev.buf) end })
 
