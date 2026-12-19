@@ -37,8 +37,12 @@ vim.diagnostic.config({
   },
   status = {
     format = function(counts)
-      local hl = { [S.ERROR] = "DiagnosticError", [S.WARN] = "DiagnosticWarn",
-        [S.INFO] = "DiagnosticInfo", [S.HINT] = "DiagnosticHint" }
+      local hl = {
+        [S.ERROR] = "DiagnosticError",
+        [S.WARN] = "DiagnosticWarn",
+        [S.INFO] = "DiagnosticInfo",
+        [S.HINT] = "DiagnosticHint"
+      }
       local out = {}
       for _, sev in ipairs({ S.ERROR, S.WARN, S.INFO, S.HINT }) do
         if counts[sev] then
@@ -118,9 +122,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
         callback = function()
           if not vim.v.char:match("[%w_]") or vim.fn.pumvisible() == 1 then return end
           local ids = vim.iter(vim.lsp.get_clients({ bufnr = buf, method = M.textDocument_completion }))
-            :filter(function(c) return not passive_completion[c.name] and c.name ~= "copilot" end)
-            :map(function(c) return c.id end)
-            :totable()
+              :filter(function(c) return not passive_completion[c.name] and c.name ~= "copilot" end)
+              :map(function(c) return c.id end)
+              :totable()
           if #ids > 0 then vim.schedule(function() vim.lsp.completion.get({ client_id = ids }) end) end
         end,
       })

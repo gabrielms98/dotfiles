@@ -1,6 +1,12 @@
 local map = vim.keymap.set
 local silent = { silent = true }
 
+-- <C-y> with nothing selected ('noselect') accepts the first item
+map("i", "<C-y>", function()
+  if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ "selected" }).selected == -1 then return "<C-n><C-y>" end
+  return "<C-y>"
+end, { expr = true })
+
 -- tmux popups
 map("n", "<leader>lg", "<cmd>silent !bash ~/.config/tmux-lazygit.sh<CR>")
 map("n", "<leader>ldc", "<cmd>silent !bash ~/.config/tmux-lazydocker.sh<CR>")
