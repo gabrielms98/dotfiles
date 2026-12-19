@@ -9,6 +9,7 @@ end, { expr = true })
 
 -- rex popups
 map("n", "<leader>lg", "<cmd>silent !bash ~/.config/tmux-lazygit.sh<CR>")
+map("n", "<leader>dt", "<cmd>silent !bash ~/.config/tmux-difftree.sh<CR>")
 map("n", "<leader>ldc", "<cmd>silent !bash ~/.config/tmux-lazydocker.sh<CR>")
 map("n", "<leader>cl", "<cmd>silent !bash ~/.config/tmux-claude-code.sh<CR>")
 map("n", "<leader>op", "<cmd>silent !bash ~/.config/tmux-opencode-agent.sh<CR>")
