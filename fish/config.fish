@@ -12,3 +12,7 @@ alias typeless='history | tail -n 20000 | sed "s/.* //" | sort | uniq -c | sort 
 alias tl='typeless'
 
 starship init fish | source
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/Users/gabrielms/.local/bin" $PATH

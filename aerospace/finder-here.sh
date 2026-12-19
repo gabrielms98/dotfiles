@@ -3,11 +3,29 @@
 # Opens a new Finder window when none exists.
 export PATH="/opt/homebrew/bin:$PATH"
 
+# One run at a time: repeated presses while a run is in flight are dropped.
+# Parallel runs each opened a Finder window, then raced move-node-to-workspace
+# and focus on the same window, which crashed AeroSpace 0.21.3
+# ("MacWindow is already unbound").
+if [ -z "$FINDER_HERE_LOCKED" ]; then
+  FINDER_HERE_LOCKED=1 exec /usr/bin/lockf -s -t 0 "${TMPDIR:-/tmp}/aerospace-finder-here.lock" "$0" "$@"
+fi
+
+finder_windows() {
+  aerospace list-windows --monitor all --app-bundle-id com.apple.finder --format '%{window-id}'
+}
+
 workspace=$(aerospace list-workspaces --focused)
-window_id=$(aerospace list-windows --monitor all --app-bundle-id com.apple.finder --format '%{window-id}' | head -n 1)
+window_id=$(finder_windows | head -n 1)
 
 if [ -z "$window_id" ]; then
   osascript -e 'tell application "Finder"' -e 'make new Finder window' -e 'activate' -e 'end tell'
+  # Hold the lock until AeroSpace has registered the new window (up to ~3s),
+  # so a press right after this one finds it instead of opening another.
+  for _ in $(seq 1 30); do
+    [ -n "$(finder_windows)" ] && break
+    sleep 0.1
+  done
   exit 0
 fi
 

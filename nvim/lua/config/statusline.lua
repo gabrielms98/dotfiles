@@ -30,7 +30,7 @@ function _G.user_statusline()
   local buf = vim.api.nvim_win_get_buf(vim.g.statusline_winid or 0)
   local branch = vim.b[buf].gitsigns_head
   local name = vim.api.nvim_buf_get_name(buf)
-  local file = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":~:.")
+  local file = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":t")
 
   local parts = {
     branch and ("󰊢 " .. branch .. " │ ") or "",
